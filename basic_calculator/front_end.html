@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basic Calculator</title>
+    <style>
+        body {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            font-family: sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            width: 320px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 1.25rem;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .calculator-screen {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            padding: 12px;
+            margin-bottom: 15px;
+        }
+
+        .inputs-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .input-box {
+            flex: 1;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            padding: 8px;
+            text-align: right;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            min-height: 36px;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .input-box.active {
+            border-color: #2563eb;
+            background: #eff6ff;
+        }
+
+        .input-label {
+            font-size: 0.7rem;
+            color: #64748b;
+            text-align: left;
+            margin-bottom: 2px;
+        }
+
+        .operator-display {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            border: 1px solid #cbd5e1;
+            background: #f1f5f9;
+            margin: 0 8px;
+            font-size: 1.1rem;
+        }
+
+        .result-display {
+            border-top: 1px solid #e2e8f0;
+            padding-top: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        .result-label {
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .result-val {
+            font-size: 1.4rem;
+            color: #0f172a;
+        }
+
+        .keyboard {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        button {
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            background: #f8fafc;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #e2e8f0;
+        }
+
+        .operator {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .operator:hover {
+            background: #fde68a;
+        }
+
+        .operator.selected {
+            background: #d97706;
+            color: #ffffff;
+        }
+
+        .clear-btn {
+            background: #fee2e2;
+            color: #dc2626;
+            grid-column: span 2;
+        }
+
+        .clear-btn:hover {
+            background: #fecaca;
+        }
+
+        .equal-btn {
+            background: #d1fae5;
+            color: #059669;
+            grid-column: span 2;
+        }
+
+        .equal-btn:hover {
+            background: #a7f3d0;
+        }
+
+        .error-message {
+            margin-top: 10px;
+            background: #fee2e2;
+            border: 1px solid #fca5a5;
+            color: #b91c1c;
+            padding: 8px;
+            border-radius: 4px;
+            text-align: center;
+            display: none;
+            font-size: 0.85rem;
+        }
+
+        /* ── Report Button ─────────────────────────────── */
+        .report-btn {
+            margin-top: 12px;
+            width: 100%;
+            padding: 11px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            border: none;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: #ffffff;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(99,102,241,0.35);
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .report-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(99,102,241,0.45);
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        }
+        .report-btn:active {
+            transform: translateY(0);
+        }
+        .report-btn .ext-icon { font-size: 0.75rem; opacity: 0.75; }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="calculator-app">
+        <header>
+            <h1>Basic Calculator</h1>
+        </header>
+
+        <div class="calculator-screen">
+            <div class="inputs-row">
+                <div class="input-box active" id="box-a" onclick="setActiveInput('a')">
+                    <span class="input-label">Num A</span>
+                    <span id="val-a"></span>
+                </div>
+                
+                <div class="operator-display" id="op-display">?</div>
+                
+                <div class="input-box" id="box-b" onclick="setActiveInput('b')">
+                    <span class="input-label">Num B</span>
+                    <span id="val-b"></span>
+                </div>
+            </div>
+
+            <div class="result-display">
+                <span class="result-label">Result:</span>
+                <span class="result-val" id="result-val">-</span>
+            </div>
+        </div>
+
+        <div class="keyboard">
+            <button class="clear-btn" onclick="clearScreen()">C</button>
+            <button class="operator" data-op="division" onclick="setOperator('division', '/')">/</button>
+            <button class="operator" data-op="multi" onclick="setOperator('multi', '*')">*</button>
+
+            <button class="digit" onclick="appendDigit('7')">7</button>
+            <button class="digit" onclick="appendDigit('8')">8</button>
+            <button class="digit" onclick="appendDigit('9')">9</button>
+            <button class="operator" data-op="sub" onclick="setOperator('sub', '-')">-</button>
+
+            <button class="digit" onclick="appendDigit('4')">4</button>
+            <button class="digit" onclick="appendDigit('5')">5</button>
+            <button class="digit" onclick="appendDigit('6')">6</button>
+            <button class="operator" data-op="add" onclick="setOperator('add', '+')">+</button>
+
+            <button class="digit" onclick="appendDigit('1')">1</button>
+            <button class="digit" onclick="appendDigit('2')">2</button>
+            <button class="digit" onclick="appendDigit('3')">3</button>
+            <button class="equal-btn" onclick="submitCalculation()">=</button>
+
+            <button class="digit" style="grid-column: span 4;" onclick="appendDigit('0')">0</button>
+        </div>
+
+        <div class="error-message" id="error-box"></div>
+
+        <button class="report-btn" id="report-btn" onclick="openReportPage()">📊 Live Report <span class="ext-icon">↗</span></button>
+    </div>
+
+
+
+    <script>
+        let valueA = "";
+        let valueB = "";
+        let selectedOperator = "";
+        let activeInput = "a";
+
+        const valADisplay = document.getElementById("val-a");
+        const valBDisplay = document.getElementById("val-b");
+        const opDisplay = document.getElementById("op-display");
+        const resultDisplay = document.getElementById("result-val");
+        const errorBox = document.getElementById("error-box");
+
+        const boxA = document.getElementById("box-a");
+        const boxB = document.getElementById("box-b");
+
+        function setActiveInput(target) {
+            activeInput = target;
+            errorBox.style.display = "none";
+            if (target === 'a') {
+                boxA.classList.add("active");
+                boxB.classList.remove("active");
+            } else {
+                boxA.classList.remove("active");
+                boxB.classList.add("active");
+            }
+        }
+
+        function appendDigit(digit) {
+            errorBox.style.display = "none";
+            if (activeInput === 'a') {
+                if (valueA === "0" && digit === "0") return;
+                if (valueA === "0") valueA = "";
+                valueA += digit;
+                valADisplay.innerText = valueA;
+            } else {
+                if (valueB === "0" && digit === "0") return;
+                if (valueB === "0") valueB = "";
+                valueB += digit;
+                valBDisplay.innerText = valueB;
+            }
+        }
+
+        function setOperator(opName, opSymbol) {
+            errorBox.style.display = "none";
+            selectedOperator = opName;
+            opDisplay.innerText = opSymbol;
+            
+            document.querySelectorAll(".operator").forEach(btn => {
+                btn.classList.remove("selected");
+            });
+
+            const activeBtn = document.querySelector(`.operator[data-op="${opName}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add("selected");
+            }
+
+            setActiveInput('b');
+        }
+
+        function clearScreen() {
+            valueA = "";
+            valueB = "";
+            selectedOperator = "";
+            activeInput = "a";
+
+            valADisplay.innerText = "";
+            valBDisplay.innerText = "";
+            opDisplay.innerText = "?";
+            resultDisplay.innerText = "-";
+            errorBox.style.display = "none";
+
+            document.querySelectorAll(".operator").forEach(btn => {
+                btn.classList.remove("selected");
+            });
+
+            setActiveInput('a');
+        }
+
+        function submitCalculation() {
+            errorBox.style.display = "none";
+
+            if (valueA === "") {
+                showError("Please enter Number A");
+                return;
+            }
+            if (!selectedOperator) {
+                showError("Please select an operator");
+                return;
+            }
+            if (valueB === "") {
+                showError("Please enter Number B");
+                return;
+            }
+
+            fetch('/calculate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    value_a: parseFloat(valueA),
+                    value_b: parseFloat(valueB),
+                    operation: selectedOperator
+                })
+            })
+            .then(async response => {
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to compute');
+                }
+                return data;
+            })
+            .then(data => {
+                resultDisplay.innerText = data.result;
+                // Broadcast to the live report page (if open)
+                calcChannel.postMessage({
+                    value_a:   data.value_a,
+                    value_b:   data.value_b,
+                    operation: data.operation,
+                    result:    data.result,
+                    timestamp: new Date().toISOString()
+                });
+            })
+            .catch(error => {
+                showError(error.message);
+                resultDisplay.innerText = "Error";
+            });
+        }
+
+        function showError(msg) {
+            errorBox.innerText = msg;
+            errorBox.style.display = "block";
+        }
+
+        /* ── Report — open in new tab ────────────── */
+        const calcChannel = new BroadcastChannel('calc_updates');
+
+        function openReportPage() {
+            window.open('/report-page', '_blank');
+        }
+    </script>
+</body>
+</html>

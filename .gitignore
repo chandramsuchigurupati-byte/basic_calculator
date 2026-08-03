@@ -1,0 +1,26 @@
+# Virtual environments
+venv/
+*/venv/
+.venv/
+*/.venv/
+
+# SQLite databases
+*.db
+*/calculator.db
+
+# Python bytecode / cache
+__pycache__/
+*/__pycache__/
+*.py[cod]
+
+# Environment files
+.env
+*/.env
+
+# OS metadata
+.DS_Store
+*/.DS_Store
+
+# IDE / Editor configs
+.vscode/
+.idea/
